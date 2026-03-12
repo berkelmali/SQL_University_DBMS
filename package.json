@@ -1,0 +1,33 @@
+{
+  "name": "cmpe343_gr01_4students",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/ui/main.cjs",
+  "scripts": {
+    "test_connection": "node src/test/testConnection.js",
+    "test_controllers": "node src/test/testControllers.js",
+    "test_queries": "node src/test/testQuaries.js",
+    "migrate": "node migrations/migrate.js",
+    "start": "electron .",
+    "ui": "electron ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/22314825/CMPE343_GR01_4Students.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/22314825/CMPE343_GR01_4Students/issues"
+  },
+  "homepage": "https://github.com/22314825/CMPE343_GR01_4Students#readme",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.2",
+    "dotenv": "^17.2.3",
+    "electron": "^39.2.6",
+    "path": "^0.12.7",
+    "readline": "^1.3.0"
+  }
+}
