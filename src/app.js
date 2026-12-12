@@ -1,42 +1,23 @@
-import express from 'express';
 import dotenv from 'dotenv';
-import departmentRoutes from './routes/departments.js';
-import instructorRoutes from './routes/instructors.js';
-import studentRoutes from './routes/students.js';
-import courseRoutes from './routes/courses.js';
-import enrollmentRoutes from './routes/enrollments.js';
-import paymentsRoutes from './routes/payments.js';
+import dbManager from './services/dbManager.js';
+import apiServer from './services/apiServer.js';
 
 dotenv.config();
 
-const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT) || 3430;
+const REQUIRE_AUTH = process.env.API_REQUIRE_AUTH === 'true';
 
-app.use(express.json());
+async function startStandaloneServer() {
+  await dbManager.ensureConnected();
+  const status = await apiServer.start({ port: PORT, requireAuth: REQUIRE_AUTH });
+  console.log(`University DBMS REST API running on ${status.baseUrl}`);
+  console.log(`OpenAPI spec: ${status.baseUrl}/openapi.json`);
+  if (status.requireAuth) {
+    console.log(`X-API-Key: ${status.apiKey}`);
+  }
+}
 
-app.use('/api/departments', departmentRoutes);
-app.use('/api/instructors', instructorRoutes);
-app.use('/api/students', studentRoutes);
-app.use('/api/courses', courseRoutes);
-app.use('/api/enrollments', enrollmentRoutes);
-app.use('/api/payments', paymentsRoutes);
-
-app.get('/', (req, res) => {
-  res.json({
-    message: 'University DBMS API',
-    endpoints: {
-      departments: '/api/departments',
-      instructors: '/api/instructors',
-      students: '/api/students',
-      courses: '/api/courses',
-      enrollments: '/api/enrollments',
-      payments: '/api/payments'
-    }
-  });
+startStandaloneServer().catch((err) => {
+  console.error('Failed to start University DBMS REST API:', err);
+  process.exit(1);
 });
-
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
-
-export default app;
