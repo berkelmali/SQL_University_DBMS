@@ -44,11 +44,15 @@ export async function createEnrollment(req, res) {
 export async function updateEnrollment(req, res) {
   try {
     const { id } = req.params;
-    const { Grade, Enrollment_Date, Semester } = req.body;
+    const { Student_ID, Course_ID, Grade, Enrollment_Date, Semester } = req.body;
     
     const result = await sql`
       UPDATE Enrollment
-      SET Grade = ${Grade}, Enrollment_Date = ${Enrollment_Date}, Semester = ${Semester}
+      SET Student_ID = COALESCE(${Student_ID ?? null}, Student_ID),
+          Course_ID = COALESCE(${Course_ID ?? null}, Course_ID),
+          Grade = ${Grade},
+          Enrollment_Date = ${Enrollment_Date},
+          Semester = ${Semester}
       WHERE Enrollment_ID = ${id}
       RETURNING *
     `;

@@ -1,17 +1,26 @@
-# Node + Supabase
+# Dependencies
 node_modules/
+
+# Build & Release artifacts
 dist/
+release/
+build/
+
+# Environment files
 .env
 .env.local
 .env.production
 
-# Supabase credentials
+# Local data / credentials
 supabase/.temp/
 supabase/.branches/
 supabase/.config/
+*.db
+*.sqlite
 
 # OS files
 .DS_Store
+Thumbs.db
 
 # Logs
 npm-debug.log*
