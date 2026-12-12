@@ -1,7 +1,17 @@
-import { neon } from '@neondatabase/serverless';
-import dotenv from 'dotenv';
+import dbManager from './dbManager.js';
 
-dotenv.config();
+/**
+ * Backwards-compatible SQL tagged template client.
+ * Routes all existing controllers, migrations, and tests through the
+ * active DatabaseManager engine (Embedded PostgreSQL, Standard pg, or Neon Serverless).
+ */
+async function sql(strings, ...values) {
+  return dbManager.taggedSql(strings, ...values);
+}
 
-const sql = neon(process.env.DATABASE_URL);
+sql.query = async (queryText, params = []) => {
+  const res = await dbManager.rawQuery(queryText, params, { source: 'raw' });
+  return res.rows;
+};
+
 export default sql;
