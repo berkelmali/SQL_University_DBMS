@@ -1,81 +1,60 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('db', {
-  // Departments
-  department: {
-    getAll: () => ipcRenderer.send('department:getAll'),
-    create: (data) => ipcRenderer.send('department:create', data),
-    update: (id, data) => ipcRenderer.send('department:update', { id, data }),
-    delete: (id) => ipcRenderer.send('department:delete', id),
-    onGetAll: (callback) => ipcRenderer.on('department:getAll:response', (e, result) => callback(result)),
-    onCreate: (callback) => ipcRenderer.on('department:create:response', (e, result) => callback(result)),
-    onUpdate: (callback) => ipcRenderer.on('department:update:response', (e, result) => callback(result)),
-    onDelete: (callback) => ipcRenderer.on('department:delete:response', (e, result) => callback(result))
+contextBridge.exposeInMainWorld('workbench', {
+  system: {
+    init: () => ipcRenderer.invoke('system:init'),
+    onCommand: (cb) => {
+      const listener = (_event, cmd) => cb(cmd);
+      ipcRenderer.on('app:command', listener);
+      return () => ipcRenderer.removeListener('app:command', listener);
+    }
   },
 
-  // Instructors
-  instructor: {
-    getAll: () => ipcRenderer.send('instructor:getAll'),
-    create: (data) => ipcRenderer.send('instructor:create', data),
-    update: (id, data) => ipcRenderer.send('instructor:update', { id, data }),
-    delete: (id) => ipcRenderer.send('instructor:delete', id),
-    onGetAll: (callback) => ipcRenderer.on('instructor:getAll:response', (e, result) => callback(result)),
-    onCreate: (callback) => ipcRenderer.on('instructor:create:response', (e, result) => callback(result)),
-    onUpdate: (callback) => ipcRenderer.on('instructor:update:response', (e, result) => callback(result)),
-    onDelete: (callback) => ipcRenderer.on('instructor:delete:response', (e, result) => callback(result))
+  connections: {
+    list: () => ipcRenderer.invoke('connections:list'),
+    save: (profile) => ipcRenderer.invoke('connections:save', profile),
+    delete: (id) => ipcRenderer.invoke('connections:delete', id),
+    test: (profile) => ipcRenderer.invoke('connections:test', profile),
+    activate: (id) => ipcRenderer.invoke('connections:activate', id)
   },
 
-  // Students
-  student: {
-    getAll: () => ipcRenderer.send('student:getAll'),
-    create: (data) => ipcRenderer.send('student:create', data),
-    update: (id, data) => ipcRenderer.send('student:update', { id, data }),
-    delete: (id) => ipcRenderer.send('student:delete', id),
-    onGetAll: (callback) => ipcRenderer.on('student:getAll:response', (e, result) => callback(result)),
-    onCreate: (callback) => ipcRenderer.on('student:create:response', (e, result) => callback(result)),
-    onUpdate: (callback) => ipcRenderer.on('student:update:response', (e, result) => callback(result)),
-    onDelete: (callback) => ipcRenderer.on('student:delete:response', (e, result) => callback(result))
+  db: {
+    meta: () => ipcRenderer.invoke('db:meta'),
+    tables: () => ipcRenderer.invoke('db:tables'),
+    overview: () => ipcRenderer.invoke('db:overview'),
+    structure: (tableName) => ipcRenderer.invoke('db:structure', tableName),
+    schemaGraph: () => ipcRenderer.invoke('db:schemaGraph'),
+    browse: (tableName, options) => ipcRenderer.invoke('db:browse', { tableName, options }),
+    executeSql: (sqlText) => ipcRenderer.invoke('db:executeSql', sqlText),
+    queryLog: () => ipcRenderer.invoke('db:queryLog'),
+    clearLog: () => ipcRenderer.invoke('db:clearLog'),
+    initSchema: (seed = true) => ipcRenderer.invoke('db:initSchema', { seed }),
+    seedData: () => ipcRenderer.invoke('db:seedData')
   },
 
-  // Courses
-  course: {
-    getAll: () => ipcRenderer.send('course:getAll'),
-    create: (data) => ipcRenderer.send('course:create', data),
-    update: (id, data) => ipcRenderer.send('course:update', { id, data }),
-    delete: (id) => ipcRenderer.send('course:delete', id),
-    onGetAll: (callback) => ipcRenderer.on('course:getAll:response', (e, result) => callback(result)),
-    onCreate: (callback) => ipcRenderer.on('course:create:response', (e, result) => callback(result)),
-    onUpdate: (callback) => ipcRenderer.on('course:update:response', (e, result) => callback(result)),
-    onDelete: (callback) => ipcRenderer.on('course:delete:response', (e, result) => callback(result))
+  entity: {
+    getAll: (entity) => ipcRenderer.invoke('entity:getAll', entity),
+    create: (entity, data) => ipcRenderer.invoke('entity:create', { entity, data }),
+    update: (entity, id, data) => ipcRenderer.invoke('entity:update', { entity, id, data }),
+    delete: (entity, id) => ipcRenderer.invoke('entity:delete', { entity, id })
   },
 
-  // Enrollments
-  enrollment: {
-    getAll: () => ipcRenderer.send('enrollment:getAll'),
-    create: (data) => ipcRenderer.send('enrollment:create', data),
-    update: (id, data) => ipcRenderer.send('enrollment:update', { id, data }),
-    delete: (id) => ipcRenderer.send('enrollment:delete', id),
-    onGetAll: (callback) => ipcRenderer.on('enrollment:getAll:response', (e, result) => callback(result)),
-    onCreate: (callback) => ipcRenderer.on('enrollment:create:response', (e, result) => callback(result)),
-    onUpdate: (callback) => ipcRenderer.on('enrollment:update:response', (e, result) => callback(result)),
-    onDelete: (callback) => ipcRenderer.on('enrollment:delete:response', (e, result) => callback(result))
+  reports: {
+    run: (reportId) => ipcRenderer.invoke('reports:run', reportId)
   },
 
-  // Payments
-  payment: {
-    getAll: () => ipcRenderer.send('payment:getAll'),
-    create: (data) => ipcRenderer.send('payment:create', data),
-    update: (id, data) => ipcRenderer.send('payment:update', { id, data }),
-    delete: (id) => ipcRenderer.send('payment:delete', id),
-    onGetAll: (callback) => ipcRenderer.on('payment:getAll:response', (e, result) => callback(result)),
-    onCreate: (callback) => ipcRenderer.on('payment:create:response', (e, result) => callback(result)),
-    onUpdate: (callback) => ipcRenderer.on('payment:update:response', (e, result) => callback(result)),
-    onDelete: (callback) => ipcRenderer.on('payment:delete:response', (e, result) => callback(result))
+  io: {
+    export: (tableName, rows, format) => ipcRenderer.invoke('io:export', { tableName, rows, format }),
+    pickCsv: () => ipcRenderer.invoke('io:pickCsv'),
+    importRows: (tableName, records) => ipcRenderer.invoke('io:importRows', { tableName, records }),
+    copyText: (text) => ipcRenderer.invoke('io:copyText', text),
+    saveFile: (opts) => ipcRenderer.invoke('io:saveFile', opts)
   },
 
-  // Queries
-  query: {
-    run: (queryType) => ipcRenderer.send('query:run', queryType),
-    onRun: (callback) => ipcRenderer.on('query:run:response', (e, result) => callback(result))
+  api: {
+    status: () => ipcRenderer.invoke('api:status'),
+    start: (opts) => ipcRenderer.invoke('api:start', opts),
+    stop: () => ipcRenderer.invoke('api:stop'),
+    regenKey: () => ipcRenderer.invoke('api:regenKey')
   }
 });
